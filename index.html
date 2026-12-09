@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#285b3b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="トマト生育調査">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>トマト生育調査</title>
+  <style>
+    :root{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif;color:#17251c;background:#f4f7f3}
+    *{box-sizing:border-box} body{margin:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+    header{background:#285b3b;color:#fff;padding:18px 16px 16px}
+    header h1{font-size:20px;margin:0 0 5px} header p{font-size:12px;margin:0;opacity:.9}
+    main{max-width:720px;margin:auto;padding:14px;display:grid;gap:14px}
+    section{background:#fff;border:1px solid #dce6dc;border-radius:14px;padding:14px;box-shadow:0 2px 8px #18351d0a}
+    h2{font-size:16px;margin:0 0 12px}
+    .hint{font-size:12px;color:#536458;line-height:1.55}
+    label{display:block;font-size:13px;font-weight:600;margin:10px 0 5px}
+    input,textarea,select{font:inherit;width:100%;padding:11px;border:1px solid #cbd8cc;border-radius:9px;background:#fff;color:#17251c}
+    input[type=number]{font-variant-numeric:tabular-nums}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .camera{background:#102016;border-radius:12px;overflow:hidden;min-height:210px;display:grid;place-items:center}
+    video{width:100%;max-height:58vh;object-fit:contain;display:block}
+    canvas{width:100%;height:auto;display:none}
+    .placeholder{color:#d9e6da;padding:30px;text-align:center;font-size:13px}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    button{border:0;border-radius:10px;padding:12px 14px;font-weight:700;font-size:14px;background:#285b3b;color:#fff;flex:1;min-width:120px}
+    button.secondary{background:#e7efe8;color:#23452e}
+    button.danger{background:#f8e9e7;color:#8c3028}
+    button:disabled{opacity:.45}
+    .status{font-size:12px;padding:8px 10px;background:#eef5ef;border-radius:8px;color:#31553a;margin-top:9px}
+    .records{display:grid;gap:8px}
+    .record{border:1px solid #dce6dc;border-radius:10px;padding:10px;font-size:13px}
+    .record strong{display:block;margin-bottom:4px}
+    .record small{color:#5b6b60}
+    .foot{font-size:11px;color:#68766b;line-height:1.6;text-align:center;padding:0 8px 18px}
+    @media(min-width:600px){main{padding:20px}.grid.three{grid-template-columns:repeat(3,1fr)}}
+  </style>
+</head>
+<body>
+<header>
+  <h1>トマト生育調査</h1>
+  <p>株上部の撮影・生育データ記録（試作版）</p>
+</header>
+<main>
+  <section>
+    <h2>1. 撮影</h2>
+    <p class="hint">生長点・上位の節・花房と、手持ちのスケールカードをできるだけ同じ奥行きに入れて撮影してください。カードの目盛りやマーカーを指で隠さないでください。</p>
+    <div class="camera">
+      <video id="video" playsinline autoplay muted hidden></video>
+      <canvas id="photoCanvas"></canvas>
+      <div id="cameraPlaceholder" class="placeholder">カメラを起動すると、ここに映像が表示されます。</div>
+    </div>
+    <div class="actions">
+      <button id="startCamera">カメラを起動</button>
+      <button id="switchCamera" class="secondary" disabled>前後カメラ切替</button>
+      <button id="capture" disabled>撮影する</button>
+    </div>
+    <div class="actions">
+      <button id="choosePhoto" class="secondary">撮影済み写真を選ぶ</button>
+      <input id="photoFile" type="file" accept="image/*" capture="environment" hidden>
+      <button id="clearPhoto" class="secondary">写真をクリア</button>
+    </div>
+    <div id="cameraStatus" class="status">カメラ未起動。Safariでカメラの使用を許可してください。</div>
+  </section>
+
+  <section>
+    <h2>2. 調査情報</h2>
+    <div class="grid">
+      <div><label for="date">調査日</label><input id="date" type="date"></div>
+      <div><label for="plant">株番号</label><input id="plant" placeholder="例：A-01"></div>
+      <div><label for="field">圃場</label><input id="field" placeholder="例：1号ハウス"></div>
+      <div><label for="cultivar">品種</label><input id="cultivar" placeholder="例：桃太郎"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. 生育データ</h2>
+    <p class="hint">この試作版では数値を手入力します。写真からの自動認識・自動計測は次の開発段階で追加します。</p>
+    <div class="grid">
+      <div><label for="stem">茎径（mm）</label><input id="stem" type="number" min="0" step="0.1" placeholder="例：8.5"></div>
+      <div><label for="internode">節間長（mm）</label><input id="internode" type="number" min="0" step="0.1" placeholder="例：65"></div>
+      <div><label for="flowers">開花数（個）</label><input id="flowers" type="number" min="0" step="1" placeholder="例：4"></div>
+      <div><label for="buds">蕾数（個）</label><input id="buds" type="number" min="0" step="1" placeholder="例：3"></div>
+      <div><label for="truss">花房長（mm）</label><input id="truss" type="number" min="0" step="0.1" placeholder="任意"></div>
+      <div><label for="leaf">葉長（mm）</label><input id="leaf" type="number" min="0" step="0.1" placeholder="任意"></div>
+    </div>
+    <label for="notes">メモ</label><textarea id="notes" rows="2" placeholder="生育状況・撮影条件など"></textarea>
+    <div class="actions"><button id="saveRecord">調査データを保存</button></div>
+    <div id="saveStatus" class="status">保存先：この端末のブラウザ内</div>
+  </section>
+
+  <section>
+    <h2>4. 保存した調査データ</h2>
+    <div class="actions">
+      <button id="exportCsv" class="secondary">CSVを書き出す</button>
+      <button id="deleteAll" class="danger">全データ削除</button>
+    </div>
+    <div id="records" class="records"><p class="hint">まだデータはありません。</p></div>
+  </section>
+  <p class="foot">試作版 v0.1｜データはこのブラウザ内に保存されます。Safariの履歴・Webサイトデータを消去すると失われる場合があるため、定期的にCSVを書き出してください。現段階では計測値の自動算出・カード自動認識は行いません。</p>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const video = $('video'), canvas = $('photoCanvas'), ctx = canvas.getContext('2d');
+  let stream = null, facing = 'environment', photoData = null;
+  const DB_NAME='tomato-survey-db', STORE='photos';
+  const fields=['date','plant','field','cultivar','stem','internode','flowers','buds','truss','leaf','notes'];
+
+  $('date').value = new Date().toLocaleDateString('sv-SE');
+
+  function setCameraStatus(t){$('cameraStatus').textContent=t}
+  async function startCamera(){
+    if(!navigator.mediaDevices?.getUserMedia){setCameraStatus('この環境ではカメラを利用できません。HTTPSで開いているか確認するか、撮影済み写真を選んでください。');return}
+    stopCamera();
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1080}},audio:false});
+      video.srcObject=stream; video.hidden=false; $('cameraPlaceholder').hidden=true; canvas.style.display='none';
+      await video.play(); $('capture').disabled=false; $('switchCamera').disabled=false;
+      setCameraStatus('カメラ起動中。株上部とスケールカードが一緒に入るように構えてください。');
+    }catch(e){setCameraStatus('カメラを起動できませんでした：'+e.message+'。Safariのカメラ許可を確認してください。')}
+  }
+  function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null} $('capture').disabled=true}
+  function showPhoto(data){
+    photoData=data;
+    const img=new Image();
+    img.onload=()=>{canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;ctx.drawImage(img,0,0);canvas.style.display='block';video.hidden=true;$('cameraPlaceholder').hidden=true;setCameraStatus('写真を読み込みました。保存時に調査データと一緒に記録します。')};
+    img.src=data;
+  }
+  $('startCamera').addEventListener('click',startCamera);
+  $('switchCamera').addEventListener('click',()=>{facing=facing==='environment'?'user':'environment';startCamera()});
+  $('capture').addEventListener('click',()=>{
+    if(!video.videoWidth)return;
+    canvas.width=video.videoWidth;canvas.height=video.videoHeight;ctx.drawImage(video,0,0);
+    photoData=canvas.toDataURL('image/jpeg',0.88);canvas.style.display='block';video.hidden=true;stopCamera();
+    setCameraStatus('撮影しました。調査データを保存すると写真も一緒に保存されます。');
+  });
+  $('choosePhoto').addEventListener('click',()=>$('photoFile').click());
+  $('photoFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>showPhoto(r.result);r.readAsDataURL(f)});
+  $('clearPhoto').addEventListener('click',()=>{photoData=null;canvas.style.display='none';video.hidden=true;$('cameraPlaceholder').hidden=false;setCameraStatus('写真をクリアしました。')});
+
+  function openDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE,{keyPath:'id'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+  async function putPhoto(id,data){if(!data)return;const db=await openDb();await new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put({id,data});tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close()}
+  async function getPhoto(id){const db=await openDb();const result=await new Promise((res,rej)=>{const tx=db.transaction(STORE);const q=tx.objectStore(STORE).get(id);q.onsuccess=()=>res(q.result?.data||null);q.onerror=()=>rej(q.error)});db.close();return result}
+  async function deletePhoto(id){const db=await openDb();await new Promise(res=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=res});db.close()}
+  function readRecords(){try{return JSON.parse(localStorage.getItem('tomato-survey-records')||'[]')}catch{return []}}
+  function writeRecords(a){localStorage.setItem('tomato-survey-records',JSON.stringify(a))}
+  function val(id){return $(id).value.trim()}
+  function render(){
+    const arr=readRecords().sort((a,b)=>b.created.localeCompare(a.created));
+    $('records').innerHTML='';
+    if(!arr.length){$('records').innerHTML='<p class="hint">まだデータはありません。</p>';return}
+    arr.forEach(r=>{
+      const div=document.createElement('div');div.className='record';
+      const title=document.createElement('strong');title.textContent=`${r.date}｜${r.field||'圃場未入力'}｜${r.plant||'株番号未入力'}`;
+      const detail=document.createElement('small');detail.textContent=`茎径 ${r.stem||'—'} mm / 節間長 ${r.internode||'—'} mm / 開花 ${r.flowers||'—'} 個 / 蕾 ${r.buds||'—'} 個${r.photo?' / 写真あり':''}`;
+      const del=document.createElement('button');del.textContent='この記録を削除';del.className='danger';del.style.marginTop='8px';del.style.width='100%';del.addEventListener('click',async()=>{writeRecords(readRecords().filter(x=>x.id!==r.id));await deletePhoto(r.id);render()});
+      div.append(title,detail,del);$('records').append(div);
+    });
+  }
+  $('saveRecord').addEventListener('click',async()=>{
+    const r={id:crypto.randomUUID(),created:new Date().toISOString()};
+    fields.forEach(k=>r[k]=val(k));
+    r.photo=!!photoData;
+    try{if(photoData)await putPhoto(r.id,photoData);const a=readRecords();a.push(r);writeRecords(a);$('saveStatus').textContent='保存しました。'+(photoData?'写真も保存済みです。':'写真なしで保存しました。');render()}
+    catch(e){$('saveStatus').textContent='保存に失敗しました：'+e.message}
+  });
+  $('exportCsv').addEventListener('click',()=>{
+    const arr=readRecords();if(!arr.length){alert('書き出すデータがありません');return}
+    const cols=['date','field','cultivar','plant','stem','internode','flowers','buds','truss','leaf','notes','photo'];
+    const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+    const csv='\ufeff'+[cols.join(','),...arr.map(r=>cols.map(k=>quote(r[k])).join(','))].join('\r\n');
+    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='tomato_survey.csv';a.click();URL.revokeObjectURL(url);
+  });
+  $('deleteAll').addEventListener('click',async()=>{
+    if(!confirm('保存した調査データをすべて削除します。よろしいですか？'))return;
+    const arr=readRecords();for(const r of arr)await deletePhoto(r.id);writeRecords([]);render();$('saveStatus').textContent='全データを削除しました。';
+  });
+  render();
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
