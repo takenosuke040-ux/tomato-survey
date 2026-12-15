@@ -22,22 +22,7 @@ $('flower').onclick=()=>{mode='flower';msg('開花している花の中心を1�
 $('undo').onclick=()=>{flowers.pop();$('flowers').value=flowers.length;draw();msg('開花数：'+flowers.length+'個')};
 $('reset').onclick=()=>{pts=[];mode='';draw();msg('未確定の点を消しました。')};
 async function storePhoto(id,data){if(!data)return;const db=await new Promise((resolve,reject)=>{const q=indexedDB.open('tomato-survey-db',1);q.onupgradeneeded=()=>q.result.createObjectStore('photos',{keyPath:'id'});q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});await new Promise((resolve,reject)=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put({id,data});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}
-const fields=['date','plant','field','cultivar','stem','internode','flowers','buds','truss','leaf','notes'];function data(){try{return JSON.parse(localStorage.getItem('tomato-survey-records')||'[]')}catch{return []}}.dafunction render(){let a=data();$('records').innerHTML=a.map(x=>`<div class="record"><b>${xte}｜${x.field||'圃場未入力'}｜${x.plant||'株番号未入力'}</b><br>茎径 ${x.stem||'—'}mm / 節間長 ${x.internode||'—'}mm / 開花 ${x.flowers||'—'}個</div>`).join('')||'<p>まだデータはありません。</p>'}
-
-let editingId=null;
-
-function esc(s){
-  return String(s??'').replace(/[&<>"']/g,c=>({
-    '&':'&amp;','<':'&lt;','>':'&gt;',
-    '"':'&quot;',"'":'&#39;'
-  }[c]));
-}
-
-function render(){
-  let a=data();
-  $('records').innerHTML=a.map(x=>`
-    <div class="record">
-      <b>${esc(x.date)}｜${esc(x.field||'圃場未入力')}｜${esc(x.plant||'株番号未入力')}</b>
+const fields=[ <b>${esc(x.date)}｜${esc(x.field||'圃場未入力')}｜${esc(x.plant||'株番号未入力')}</b>
       <p>茎径 ${esc(x.stem||'—')} mm /
       節間長 ${esc(x.internode||'—')} mm /
       開花 ${esc(x.flowers||'—')} 個</p>
@@ -169,10 +154,14 @@ $('csv').onclick=()=>{
 };
 
 render();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
-  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('./sw.js').catch(e=>{
+    console.log('Service Worker登録エラー',e);
+  });
 }
 
-render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();
-</script></body></html>
+</script>
+</body>
+</html>
