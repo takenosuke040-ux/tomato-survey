@@ -22,7 +22,26 @@ $('flower').onclick=()=>{mode='flower';msg('開花している花の中心を1�
 $('undo').onclick=()=>{flowers.pop();$('flowers').value=flowers.length;draw();msg('開花数：'+flowers.length+'個')};
 $('reset').onclick=()=>{pts=[];mode='';draw();msg('未確定の点を消しました。')};
 async function storePhoto(id,data){if(!data)return;const db=await new Promise((resolve,reject)=>{const q=indexedDB.open('tomato-survey-db',1);q.onupgradeneeded=()=>q.result.createObjectStore('photos',{keyPath:'id'});q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});await new Promise((resolve,reject)=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put({id,data});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}
-db.close()}'date','plant','field','cultivar','stem','internode','flowers','buds','truss','leaf','notes'];
+
+async function getPhoto(id){
+  const db=await new Promise((resolve,reject)=>{
+    const q=indexedDB.open('tomato-survey-db',1);
+    q.onsuccess=()=>resolve(q.result);
+    q.onerror=()=>reject(q.error);
+  });
+
+  const data=await new Promise((resolve,reject)=>{
+    const tx=db.transaction('photos','readonly');
+    const q=tx.objectStore('photos').get(id);
+    q.onsuccess=()=>resolve(q.result?.data||null);
+    q.onerror=()=>reject(q.error);
+  });
+
+  db.close();
+  return data;
+}
+
+const fields=['date','plant','field','cultivar','stem','internode','flowers','buds','truss','leaf','notes'];
 
 function data(){
   try{
@@ -45,32 +64,47 @@ function esc(s){
 }
 
 function render(){
-  let a=data();
-  $('records').innerHTML=a.map(x=>`
-    <div class="record">
-      <b>${esc(x.date)}｜${esc(x.field||'圃場未入力')}｜${esc(x.plant||'株番号未入力')}</b>
-      <p>茎径 ${esc(x.stem||'—')} mm /
-      節間長 ${esc(x.internode||'—')} mm /
-      開花 ${esc(x.flowers||'—')} 個</p>
-      <details>
-        <summary>詳細を見る</summary>
-        品種：${esc(x.cultivar)}<br>
-        蕾数：${esc(x.buds)} 個<br>
-        花房長：${esc(x.truss)} mm<br>
-        葉長：${esc(x.leaf)} mm<br>
-        メモ：${esc(x.notes)}<br>
-        縮尺：${esc(x.scale)} px/mm<br>
-        写真：${x.photo?'保存あり':'保存なし'}
-      </details>
-      <div class="actions">
-        <button class="alt" data-edit="${esc(x.id)}">修正</button>
-        <button style="background:#a33" data-delete="${esc(x.id)}">削除</button>
-      </div>
+ <p>茎径 ${esc(x.stem||'—')} mm /
+    節間長 ${esc(x.internode||'—')} mm /
+    開花 ${esc(x.flowers||'—')} 個</p>
+    <details>
+      <summary>詳細を見る</summary>
+      品種：${esc(x.cultivar)}<br>
+      蕾数：${esc(x.buds)} 個<br>
+      花房長：${esc(x.truss)} mm<br>
+      葉長：${esc(x.leaf)} mm<br>
+      メモ：${esc(x.notes)}<br>
+      縮尺：${esc(x.scale)} px/mm<br>
+      写真：${x.photo?'保存あり':'保存なし'}
+      ${x.photo?`<p><button class="alt" data-photo="${esc(x.id)}">保存写真を見る</button></p>`:''}
+    </details>
+    <div class="actions">
+      <button class="alt" data-edit="${esc(x.id)}">修正</button>
+      <button style="background:#a33" data-delete="${esc(x.id)}">削除</button>
     </div>
-  `).join('')||'<p>まだデータはありません。</p>';
+  </div>
+`).join('')||'<p>まだデータはありません。</p>';
 }
 $('records').onclick=async e=>{
-  let edit=e.target.closest('[data-edit]');
+ let photoBtn=e.target.closest('[data-photo]');
+  if(photoBtn){
+    try{
+      let data=await getPhoto(photoBtn.dataset.photo);
+      if(!data){
+        alert('保存写真が見つかりません');
+        return;
+      }
+      let w=window.open();
+      if(w){
+        w.document.write('<img src="'+data+'" style="max-width:100%;height:auto">');
+      }else{
+        alert('ポップアップがブロックされました');
+      }
+    }catch(err){
+      alert('写真を開けません：'+err.message);
+    }
+    return;
+  }  let edit=e.target.closest('[data-edit]');
   let del=e.target.closest('[data-delete]');
 
   if(edit){
