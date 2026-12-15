@@ -22,7 +22,7 @@ $('flower').onclick=()=>{mode='flower';msg('開花している花の中心を1�
 $('undo').onclick=()=>{flowers.pop();$('flowers').value=flowers.length;draw();msg('開花数：'+flowers.length+'個')};
 $('reset').onclick=()=>{pts=[];mode='';draw();msg('未確定の点を消しました。')};
 async function storePhoto(id,data){if(!data)return;const db=await new Promise((resolve,reject)=>{const q=indexedDB.open('tomato-survey-db',1);q.onupgradeneeded=()=>q.result.createObjectStore('photos',{keyPath:'id'});q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});await new Promise((resolve,reject)=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put({id,data});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}
-const fields=['date','plant','field','cultivar','stem','internode','flowers','buds','truss','leaf','notes'];
+db.close()}'date','plant','field','cultivar','stem','internode','flowers','buds','truss','leaf','notes'];
 
 function data(){
   try{
