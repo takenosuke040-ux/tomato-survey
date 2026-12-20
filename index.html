@@ -64,7 +64,9 @@ function esc(s){
 }
 
 function render(){
-     節間長 ${esc(x.internode||'—')} mm /
+ let a=data();
+  $('records').innerHTML=a.map(x=>`
+    <div class="record">     節間長 ${esc(x.internode||'—')} mm /
         開花 ${esc(x.flowers||'—')} 個
       </p>
       <details>
