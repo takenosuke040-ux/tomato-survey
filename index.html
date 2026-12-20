@@ -88,12 +88,26 @@ function render(){
 $('records').onclick=async e=>{
  let photoBtn=e.target.closest('[data-photo]');
   if(photoBtn){
-    try{
-      let data=await getPhoto(photoBtn.dataset.photo);
-      if(!data){
-        alert('保存写真が見つかりません');
-        return;
-      }
+  let w=window.open('about:blank','_blank');
+  if(!w){
+    alert('ポップアップがブロックされました');
+    return;
+  }
+  try{
+    let photoData=await getPhoto(photoBtn.dataset.photo);
+    if(!photoData){
+      w.close();
+      alert('保存写真が見つかりません');
+      return;
+    }
+    w.document.write('<img src="'+photoData+'" style="max-width:100%;height:auto">');
+    w.document.close();
+  }catch(err){
+    w.close();
+    alert('写真を開けません：'+err.message);
+  }
+  return;
+}
       let w=window.open();
       if(w){
         w.document.write('<img src="'+data+'" style="max-width:100%;height:auto">');
