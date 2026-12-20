@@ -108,17 +108,7 @@ $('records').onclick=async e=>{
   }
   return;
 }
-      let w=window.open();
-      if(w){
-        w.document.write('<img src="'+data+'" style="max-width:100%;height:auto">');
-      }else{
-        alert('ポップアップがブロックされました');
-      }
-    }catch(err){
-      alert('写真を開けません：'+err.message);
-    }
-    return;
-  }  let edit=e.target.closest('[data-edit]');
+       let edit=e.target.closest('[data-edit]');
   let del=e.target.closest('[data-delete]');
 
   if(edit){
