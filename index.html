@@ -410,7 +410,9 @@ function renderGraph(){
     const ctx=canvas.getContext('2d');
     const w=canvas.width,h=canvas.height;
     ctx.clearRect(0,0,w,h);
-
+ctx.fillStyle='#ffffff';
+ctx.fillRect(0,0,w,h);
+ctx.fillStyle='#17251c';
     if(!values.length){
       ctx.fillStyle='#657568';
       ctx.font='16px sans-serif';
@@ -424,7 +426,9 @@ function renderGraph(){
     const pad=45;
     const left=pad,right=w-15,top=20,bottom=h-45;
 
-    ctx.strokeStyle='#dce6dc';
+    ctx.strokeStyle='#c5d5c8';
+ctx.fillStyle='#17251c';
+ctx.font='bold 14px sans-serif';
     ctx.fillStyle='#536458';
     ctx.font='12px sans-serif';
 
@@ -445,7 +449,7 @@ function renderGraph(){
     const y=v=>bottom-(v-min)/(max-min)*(bottom-top);
 
     ctx.strokeStyle='#285b3b';
-    ctx.lineWidth=3;
+    ctx.lineWidth=4;
     ctx.beginPath();
     values.forEach((p,i)=>{
       if(i===0)ctx.moveTo(x(i),y(p.value));
@@ -460,7 +464,7 @@ function renderGraph(){
       ctx.fill();
 
       ctx.fillStyle='#17251c';
-      ctx.font='12px sans-serif';
+     ctx.font='bold 15px sans-serif';
       ctx.fillText(p.value.toFixed(1),x(i)-12,y(p.value)-10);
       ctx.fillStyle='#536458';
       ctx.fillText(p.date.slice(5),x(i)-17,bottom+20);
