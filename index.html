@@ -99,7 +99,8 @@ function esc(s){
         節間長：${esc(x.internode||'—')} mm<br>
         開花数：${esc(x.flowers||'—')} 個<br>
         蕾数：${esc(x.buds||'—')} 個
-      </p>
+      蕾＋開花数：
+${(Number(x.flowers)||0)+(Number(x.buds)||0)} 個</p>
 
       <details>
         <summary>詳細を見る</summary>
