@@ -316,6 +316,13 @@ renderGraph();
 
 $('save').onclick=async()=>{
   let a=data();
+
+  // 圃場と株番号の入力確認
+  if(!$('field').value.trim() || !$('plant').value.trim()){
+    alert('圃場と株番号を入力してください。');
+    return;
+  }
+
   let old=editingId?a.find(r=>r.id===editingId):null;
   let x={};
 
@@ -345,8 +352,8 @@ $('save').onclick=async()=>{
     editingId=null;
     $('save').textContent='調査データを保存';
     $('savestat').textContent='保存しました。';
-render();
-renderGraph();
+    render();
+    renderGraph();
   }catch(e){
     $('savestat').textContent='保存失敗：'+e.message;
   }
