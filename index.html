@@ -86,7 +86,19 @@ function esc(s){
   }[c]));
 }
 
-    蕾数：${esc(x.buds||'—')} 個
+    function render(){
+  let a=data();
+
+  $('records').innerHTML=a.map(x=>`
+    <div class="record">
+      <b>${esc(x.date)}｜${esc(x.field||'圃場未入力')}｜${esc(x.plant||'株番号未入力')}</b>
+
+      <p>
+        茎径：${esc(x.stem||'—')} mm<br>
+        生長点から果房まで：${esc(x.growth||'—')} mm<br>
+        節間長：${esc(x.internode||'—')} mm<br>
+        開花数：${esc(x.flowers||'—')} 個<br>
+        蕾数：${esc(x.buds||'—')} 個
       </p>
 
       <details>
