@@ -522,8 +522,23 @@ $('graphField').addEventListener('change',renderGraph);$('records').onclick=asyn
       alert('保存写真が見つかりません');
       return;
     }
-    w.document.write('<img src="'+photoData+'" style="max-width:100%;height:auto">');
-    w.document.close();
+   w.document.write(`
+<!doctype html>
+<html lang="ja">
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>保存写真</title>
+</head>
+<body style="margin:0;padding:15px;background:#f3f7f2;text-align:center">
+<button onclick="window.close()" style="padding:14px 22px;background:#285b3b;color:white;border:0;border-radius:10px;font-size:16px">
+調査画面に戻る
+</button>
+<p></p>
+<img src="${photoData}" style="max-width:100%;height:auto">
+</body>
+</html>
+`);
+w.document.close();
   }catch(err){
     w.close();
     alert('写真を開けません：'+err.message);
