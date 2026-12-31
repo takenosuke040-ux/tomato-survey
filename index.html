@@ -38,7 +38,7 @@ function dist(a,b){
   return Math.hypot(a.x-b.x,a.y-b.y);
 }
 
-function load(data){
+function load(data,savedScale=null){
   photo=data;
   img=new Image();
 
@@ -53,7 +53,7 @@ function load(data){
     pts=[];
     flowers=[];
     lines=[];
-    ppm=null;
+    ppm=savedScale;
 
     draw();
 
@@ -553,6 +553,16 @@ w.document.close();
     if(!x)return;
     fields.forEach(k=>$(k).value=x[k]||'');
     editingId=x.id;
+    if(x.photo){
+  getPhoto(x.id).then(data=>{
+    if(data){
+      load(data,x.scale||null);
+      $('camstat').textContent='過去の保存写真を読み込みました。';
+    }else{
+      alert('保存写真が見つかりません。');
+    }
+  });
+}
     $('save').textContent='修正内容を保存';
     $('savestat').textContent='修正中：内容を変更して保存してください。';
     $('date').focus();
