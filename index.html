@@ -110,7 +110,127 @@ function render(){
     </div>
   `).join('')||'<p>まだデータはありません。</p>';
 }
-$('records').onclick=async e=>{
+function renderGraph(){
+  const records=data();
+  const select=$('graphField');
+  const previous=select.value;
+
+  const fields=[...new Set(
+    records.map(x=>(x.field||'').trim()).filter(Boolean)
+  )].sort();
+
+  select.innerHTML=
+    '<option value="">圃場を選択してください</option>'+
+    fields.map(f=>`<option value="${esc(f)}">${esc(f)}</option>`).join('');
+
+  if(fields.includes(previous)) select.value=previous;
+  else if(fields.length===1) select.value=fields[0];
+
+  const selected=select.value;
+
+  function chart(id,values,unit){
+    const canvas=$(id);
+    const ctx=canvas.getContext('2d');
+    const w=canvas.width,h=canvas.height;
+    ctx.clearRect(0,0,w,h);
+
+    if(!values.length){
+      ctx.fillStyle='#657568';
+      ctx.font='16px sans-serif';
+      ctx.fillText('データがありません',20,35);
+      return;
+    }
+
+    const nums=values.map(x=>x.value);
+    let min=Math.min(...nums),max=Math.max(...nums);
+    if(min===max){min-=1;max+=1}
+    const pad=45;
+    const left=pad,right=w-15,top=20,bottom=h-45;
+
+    ctx.strokeStyle='#dce6dc';
+    ctx.fillStyle='#536458';
+    ctx.font='12px sans-serif';
+
+    for(let i=0;i<5;i++){
+      const y=top+(bottom-top)*i/4;
+      const val=max-(max-min)*i/4;
+      ctx.beginPath();
+      ctx.moveTo(left,y);
+      ctx.lineTo(right,y);
+      ctx.stroke();
+      ctx.fillText(val.toFixed(1),5,y+4);
+    }
+
+    const x=i=>values.length===1
+      ? (left+right)/2
+      : left+(right-left)*i/(values.length-1);
+
+    const y=v=>bottom-(v-min)/(max-min)*(bottom-top);
+
+    ctx.strokeStyle='#285b3b';
+    ctx.lineWidth=3;
+    ctx.beginPath();
+    values.forEach((p,i)=>{
+      if(i===0)ctx.moveTo(x(i),y(p.value));
+      else ctx.lineTo(x(i),y(p.value));
+    });
+    ctx.stroke();
+
+    values.forEach((p,i)=>{
+      ctx.fillStyle='#285b3b';
+      ctx.beginPath();
+      ctx.arc(x(i),y(p.value),5,0,Math.PI*2);
+      ctx.fill();
+
+      ctx.fillStyle='#17251c';
+      ctx.font='12px sans-serif';
+      ctx.fillText(p.value.toFixed(1),x(i)-12,y(p.value)-10);
+      ctx.fillStyle='#536458';
+      ctx.fillText(p.date.slice(5),x(i)-17,bottom+20);
+    });
+  }
+
+  if(!selected){
+    $('graphStatus').textContent='圃場を選択してください。';
+    ['chartStem','chartGrowth','chartInternode','chartFlowers']
+      .forEach(id=>chart(id,[],''));
+    return;
+  }
+
+  const filtered=records.filter(x=>(x.field||'').trim()===selected);
+  const dates=[...new Set(filtered.map(x=>x.date).filter(Boolean))].sort();
+
+  function average(date,fn){
+    const list=filtered.filter(x=>x.date===date)
+      .map(fn).filter(x=>x!==null && Number.isFinite(x));
+
+    return list.length
+      ? {date,value:list.reduce((a,b)=>a+b,0)/list.length}
+      : null;
+  }
+
+  const series=key=>dates.map(d=>average(d,x=>{
+    const v=String(x[key]??'').trim();
+    return v===''?null:Number(v);
+  })).filter(Boolean);
+
+  const flowerSeries=dates.map(d=>average(d,x=>{
+    const f=String(x.flowers??'').trim();
+    const b=String(x.buds??'').trim();
+    if(f==='' && b==='')return null;
+    return (f===''?0:Number(f))+(b===''?0:Number(b));
+  })).filter(Boolean);
+
+  chart('chartStem',series('stem'));
+  chart('chartGrowth',series('growth'));
+  chart('chartInternode',series('internode'));
+  chart('chartFlowers',flowerSeries);
+
+  $('graphStatus').textContent=
+    selected+'：'+filtered.length+'件の調査データ／'+dates.length+'日分';
+}
+
+$('graphField').addEventListener('change',renderGraph);$('records').onclick=async e=>{
  let photoBtn=e.target.closest('[data-photo]');
   if(photoBtn){
   let w=window.open('about:blank','_blank');
@@ -242,6 +362,7 @@ $('csv').onclick=()=>{
 };
 
 render();
+renderGraph();
 
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   navigator.serviceWorker.register('./sw.js').catch(e=>{
