@@ -87,7 +87,7 @@ function esc(s){
 }
 
     function render(){
-  let a=data();
+  let a=data().sort((x,y)=>String(y.date).localeCompare(String(x.date)));
 
   $('records').innerHTML=a.map(x=>`
     <div class="record">
