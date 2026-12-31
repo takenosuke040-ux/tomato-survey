@@ -298,7 +298,9 @@ $('graphField').addEventListener('change',renderGraph);$('records').onclick=asyn
       editingId=null;
       $('save').textContent='調査データを保存';
     }
-    render();
+    $('savestat').textContent='保存しました。';
+render();
+renderGraph();
   }
 };
 
@@ -333,7 +335,8 @@ $('save').onclick=async()=>{
     editingId=null;
     $('save').textContent='調査データを保存';
     $('savestat').textContent='保存しました。';
-    render();
+render();
+renderGraph();
   }catch(e){
     $('savestat').textContent='保存失敗：'+e.message;
   }
