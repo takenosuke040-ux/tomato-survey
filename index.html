@@ -498,10 +498,15 @@ function renderGraph(){
     return (f===''?0:Number(f))+(b===''?0:Number(b));
   })).filter(Boolean);
 
-  chart('chartStem',series('stem'));
-  chart('chartGrowth',series('growth'));
-  chart('chartInternode',series('internode'));
-  chart('chartFlowers',flowerSeries);
+  console.log('茎径',series('stem'));
+console.log('生長点から果房',series('growth'));
+console.log('節間長',series('internode'));
+console.log('蕾＋開花数',flowerSeries);
+
+chart('chartStem',series('stem'));
+chart('chartGrowth',series('growth'));
+chart('chartInternode',series('internode'));
+chart('chartFlowers',flowerSeries);
 
   $('graphStatus').textContent=
     selected+'：'+filtered.length+'件の調査データ／'+dates.length+'日分';
