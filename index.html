@@ -282,8 +282,17 @@ function finishPointer(e){
   pointers.delete(e.pointerId);
   pinch=null;
 
-  if(pointers.size===1){
-    gesture={moved:true,last:null};
+   if(pointers.size===1){
+    let p=[...pointers.values()][0];
+    let r=c.getBoundingClientRect();
+
+    gesture={
+      moved:true,
+      last:{
+        x:(p.x-r.left)*c.width/r.width,
+        y:(p.y-r.top)*c.height/r.height
+      }
+    };
   }else{
     gesture=null;
   }
