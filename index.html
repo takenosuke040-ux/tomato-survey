@@ -86,16 +86,12 @@ function esc(s){
   }[c]));
 }
 
-function render(){
- let a=data();
-  $('records').innerHTML=a.map(x=>`
-    <div class="record">     節間長 ${esc(x.internode||'—')} mm /
-        開花 ${esc(x.flowers||'—')} 個
+    蕾数：${esc(x.buds||'—')} 個
       </p>
+
       <details>
         <summary>詳細を見る</summary>
         品種：${esc(x.cultivar)}<br>
-        蕾数：${esc(x.buds)} 個<br>
         花房長：${esc(x.truss)} mm<br>
         葉長：${esc(x.leaf)} mm<br>
         メモ：${esc(x.notes)}<br>
@@ -103,6 +99,7 @@ function render(){
         写真：${x.photo?'保存あり':'保存なし'}
         ${x.photo?`<p><button class="alt" data-photo="${esc(x.id)}">保存写真を見る</button></p>`:''}
       </details>
+
       <div class="actions">
         <button class="alt" data-edit="${esc(x.id)}">修正</button>
         <button style="background:#a33" data-delete="${esc(x.id)}">削除</button>
